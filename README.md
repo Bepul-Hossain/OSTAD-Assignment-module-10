@@ -1,49 +1,56 @@
 
+1. Dockerize the Node.js (Express) app.
+```
+FROM node:18-alpine
 
-## Prerequisites
+WORKDIR /app 
 
-- Node Version 22
- 
+COPY package*.json ./
 
-### 1. For Run This Applications
-```bash
-# install packages
-npm install 
+RUN npm install --production
 
-# Testing The Applications
-npm check
+COPY . . 
 
-# For Run the application
-npm start
+EXPOSE 5000
+
+ENV PORT=5000
+
+CMD ["npm", "start"]
+```
+Also push the image to the DockerHub
+![My Screenshot](images/1.png)
+![My Screenshot](images/2.png)
+
+2. Create a docker-compose.yml file that:
+
+```
+version: "3.8"
+
+services:
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - app
+
+  app:
+    image: bepul123/express-app:v1
+    restart: always
+    expose:
+      - "5000"
+
 ```
 
+3. Expose the application on port 8080.
 
-### Deployment Process
-1. **Cleanup**: Removes existing process if running
-   ```bash
-   pm2 delete node-app || true
-   ```
+4. Use Docker Compose to run everything.
 
-2. **Start Application**: Launches with absolute path
-   ```bash
-   pm2 start "./src/server.js" --name node-app
-   ```
+5. Verify it's working in the browser.
 
-3. **Save Process List**: Persists PM2 configuration
-   ```bash
-   pm2 save
-   ```
-
-### About The Applications
-1. **Route**: This Application has 2 route
-   ```bash
-   / # this will show a hello world page
-   ```
-      ```bash
-   /api # this will response a json
-   ```
-
-2. **Default Port**: By Default this application will run on port 3000
-
-
-
+![My Screenshot](images/2.png)
+![My Screenshot](images/3.png)
+![My Screenshot](images/4.png)
+ 
